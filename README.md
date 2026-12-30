@@ -61,9 +61,7 @@ const merged = aug.defaults(person, address, pet);
 
 ## Development
 
-Use Node.js 24 (`nvm use`) and npm. The development tools require Node.js
-22.13+ on the 22.x line, 24.x, or 26+; this does not change the runtime
-requirements of the built library.
+Use Node.js LTS (`nvm use`).
 
 ```sh
 npm ci --include=dev
@@ -73,22 +71,6 @@ npm run test:coverage
 npm run test:watch
 npm run dev
 ```
-
-Vite builds CommonJS (`dist/aug.js`), ESM (`dist/aug.module.js`), and UMD
-(`dist/aug.umd.js`, browser global `aug`). `npm test` rebuilds these artifacts
-and checks their exports as well as the source behavior. `npm run test:watch`
-focuses on source edits; run `npm run build` to refresh artifact tests.
-Coverage is enforced at 100% for the source. Tagged releases run lint and tests
-before publishing; `npm publish` also runs the verification via `prepublishOnly`.
-
-Arrays are replaced, not merged. Unmerged nested objects and arrays retain their
-input references; the result is not a deep clone. Defaults mode accepts only own,
-defined keys from the first argument. Null property values are replaced rather
-than recursively merged. An own `__proto__` key is copied as data without changing
-the result's prototype. Inputs should be acyclic objects.
-
-See [the modernization audit](MODERNIZATION.md) for compatibility notes and
-future improvements.
 
 ---
 
