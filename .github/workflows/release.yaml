@@ -49,7 +49,7 @@ jobs:
       - name: Stage package for npm approval
         run: |
           npm stage publish
-          echo "Staged aug@$RELEASE_TAG. Approve it in npm's Staged Packages tab with 2FA. GitHub release creation runs independently." >> "$GITHUB_STEP_SUMMARY"
+          echo "Staged aug@$RELEASE_TAG. Approve it in npm's Staged Packages tab." >> "$GITHUB_STEP_SUMMARY"
 
   release:
     runs-on: ubuntu-latest
