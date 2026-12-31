@@ -1,6 +1,6 @@
 {
   "name": "aug",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "A library to augment objects and prototypes",
   "main": "dist/aug.js",
   "module": "dist/aug.module.js",
