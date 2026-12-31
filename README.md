@@ -2,10 +2,10 @@
 
 <p align="center">
   <a href="https://github.com/firstandthird/aug/actions">
-    <img src="https://img.shields.io/github/workflow/status/firstandthird/aug/Test/main?label=Tests&style=for-the-badge" alt="Test Status"/>
+    <img src="https://img.shields.io/github/actions/workflow/status/firstandthird/aug/test.yaml?branch=main&label=Tests&style=for-the-badge" alt="Test Status"/>
   </a>
   <a href="https://github.com/firstandthird/aug/actions">
-    <img src="https://img.shields.io/github/workflow/status/firstandthird/aug/Lint/main?label=Lint&style=for-the-badge" alt="Lint Status"/>
+    <img src="https://img.shields.io/github/actions/workflow/status/firstandthird/aug/lint.yaml?branch=main&label=Lint&style=for-the-badge" alt="Lint Status"/>
   </a>
   <img src="https://img.shields.io/npm/v/aug.svg?label=NPM&style=for-the-badge" alt="NPM Version"/>
 </p>
@@ -57,6 +57,19 @@ const merged = aug.defaults(person, address, pet);
 
 //merged == { info: { first: 'bob', last: 'jones' }, pet: { name: 'sparky' }}
 //person, address, pet objects stay the same
+```
+
+## Development
+
+Use Node.js LTS (`nvm use`).
+
+```sh
+npm ci --include=dev
+npm run lint
+npm test
+npm run test:coverage
+npm run test:watch
+npm run dev
 ```
 
 ---

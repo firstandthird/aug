@@ -1,54 +1,49 @@
-const tap = require('tap');
-const aug = require('../');
+import { expect, test } from 'vitest';
+import aug from '../index.js';
 
 
-tap.test('should override', t => {
-  t.plan(2);
+test('should override', () => {
   const o1 = { a: 1 };
   const o2 = { a: 2 };
   const o = aug(o1, o2);
-  t.equal(o.a, 2);
-  t.deepEqual(o1, { a: 1 });
+  expect(o.a).toBe(2);
+  expect(o1).toEqual({ a: 1 });
 });
 
-tap.test('should extend', t => {
-  t.plan(3);
+test('should extend', () => {
   const o1 = { a: 1 };
   const o2 = { b: 2 };
   const o = aug(o1, o2);
-  t.equal(o.a, 1);
-  t.equal(o.b, 2);
-  t.deepEqual(o1, { a: 1 });
+  expect(o.a).toBe(1);
+  expect(o.b).toBe(2);
+  expect(o1).toEqual({ a: 1 });
 });
 
-tap.test('should take N number of objects', t => {
-  t.plan(4);
+test('should take N number of objects', () => {
   const o1 = { a: 1, d: 7 };
   const o2 = { a: 2, b: 4 };
   const o3 = { a: 3, b: 5, c: 1 };
   const merge = aug(o1, o2, o3);
-  t.equal(merge.a, 3);
-  t.equal(merge.b, 5);
-  t.equal(merge.c, 1);
-  t.equal(merge.d, 7);
+  expect(merge.a).toBe(3);
+  expect(merge.b).toBe(5);
+  expect(merge.c).toBe(1);
+  expect(merge.d).toBe(7);
 });
 
-tap.test('supports deep extend', t => {
-  t.plan(3);
+test('supports deep extend', () => {
   const o1 = { a: { b: 1, c: 3 }, d: 1 };
   const o2 = { a: { b: 2 } };
   const merged = aug(o1, o2);
-  t.equal(merged.a.b, 2);
-  t.equal(merged.a.c, 3);
-  t.equal(merged.d, 1);
+  expect(merged.a.b).toBe(2);
+  expect(merged.a.c).toBe(3);
+  expect(merged.d).toBe(1);
 });
 
-tap.test('objects should override basic values', t => {
-  t.plan(1);
+test('objects should override basic values', () => {
   const o1 = { a: { b: 1, c: 3 }, d: 1 };
   const o2 = { a: { b: { x: 1 } } };
   const merged = aug(o1, o2);
-  t.deepEqual({
+  expect({
     a: {
       b: {
         x: 1
@@ -56,29 +51,26 @@ tap.test('objects should override basic values', t => {
       c: 3
     },
     d: 1
-  }, merged);
+  }).toEqual(merged);
 });
 
-tap.test('should handle deep extends if root doesn\'t exist', t => {
-  t.plan(2);
+test('should handle deep extends if root doesn\'t exist', () => {
   const o1 = { };
   const o2 = { a: { b: 2 } };
   const merged = aug(o1, o2);
-  t.equal(merged.a.b, 2);
-  t.deepEqual(o1, {});
+  expect(merged.a.b).toBe(2);
+  expect(o1).toEqual({});
 });
 
-tap.test('should handled multiple levels', t => {
-  t.plan(2);
+test('should handled multiple levels', () => {
   const o1 = { a: { b: { c: 0, d: 1 } } };
   const o2 = { a: { b: { c: 1 } } };
   const merged = aug(o1, o2);
-  t.equal(merged.a.b.c, 1);
-  t.equal(merged.a.b.d, 1);
+  expect(merged.a.b.c).toBe(1);
+  expect(merged.a.b.d).toBe(1);
 });
 
-tap.test('should overwrite arrays (not merge them)', t => {
-  t.plan(3);
+test('should overwrite arrays (not merge them)', () => {
   const o1 = {
     tasks: {
       default: ['initialize', ['stylesheets', 'scripts'], 'watcher'],
@@ -92,9 +84,9 @@ tap.test('should overwrite arrays (not merge them)', t => {
     }
   };
   const r = aug(o1, o2);
-  t.equal(r.tasks.prod[0], 'initialize');
-  t.equal(r.tasks.prod[1][0], 'scripts');
-  t.deepEqual(o1, {
+  expect(r.tasks.prod[0]).toBe('initialize');
+  expect(r.tasks.prod[1][0]).toBe('scripts');
+  expect(o1).toEqual({
     tasks: {
       default: ['initialize', ['stylesheets', 'scripts'], 'watcher'],
       dev: [['updates', 'initialize'], 'watcher'],
@@ -103,8 +95,7 @@ tap.test('should overwrite arrays (not merge them)', t => {
   });
 });
 
-tap.test('somewhat real merge example', t => {
-  t.plan(1);
+test('somewhat real merge example', () => {
   const defaults = {
     plugins: {},
     env: 'production'
@@ -118,7 +109,7 @@ tap.test('somewhat real merge example', t => {
     env: 'stage'
   };
   const opts = aug(defaults, env);
-  t.deepEqual(opts, {
+  expect(opts).toEqual({
     env: 'stage',
     plugins: {
       loadStuff: {
@@ -128,44 +119,73 @@ tap.test('somewhat real merge example', t => {
   });
 });
 
-tap.test('should not change first param', t => {
+test('should not change first param', () => {
   const o1 = { a: 1 };
   const o2 = { b: 2 };
   aug(o1, o2);
-  t.deepEqual(o1, { a: 1 });
-  t.end();
+  expect(o1).toEqual({ a: 1 });
 });
 
-tap.test('deep merge', t => {
+test('deep merge', () => {
   const person = { info: { first: 'bob', last: 'smith' } };
   const address = { info: { last: 'jones', age: 5 }, address: '123 main st' };
   const pet = { pet: { name: 'sparky' } };
   const merged = aug(person, address, pet);
-  t.deepEqual(person, { info: { first: 'bob', last: 'smith' } }, 'does not modify original object');
-  t.deepEqual(address, { info: { last: 'jones', age: 5 }, address: '123 main st' }, 'does not modify original object');
-  t.deepEqual(merged, { info: { first: 'bob', last: 'jones', age: 5 }, address: '123 main st', pet: { name: 'sparky' } });
-  t.end();
+  expect(person).toEqual({ info: { first: 'bob', last: 'smith' } });
+  expect(address).toEqual({ info: { last: 'jones', age: 5 }, address: '123 main st' });
+  expect(merged).toEqual({ info: { first: 'bob', last: 'jones', age: 5 }, address: '123 main st', pet: { name: 'sparky' } });
 });
 
-tap.test('defaults should work with multiple objects', t => {
-  t.plan(4);
+test('defaults should work with multiple objects', () => {
   const defaults = { debug: false, path: '/tmp/waat', enable: true };
   const o1 = { debug: true, path: '/tmp/woot', fakeThing: 123 };
   const o2 = { debug: false, path: '/tmp/woot2', fakeThing: 123 };
   const options = aug.defaults(defaults, o1, o2);
-  t.equal(options.debug, false);
-  t.equal(options.enable, true);
-  t.equal(options.path, '/tmp/woot2');
-  t.equal(options.fakeThing, undefined);
+  expect(options.debug).toBe(false);
+  expect(options.enable).toBe(true);
+  expect(options.path).toBe('/tmp/woot2');
+  expect(options.fakeThing).toBe(undefined);
 });
 
-tap.test('should overwrite only whats existing in defaults', t => {
+test('should overwrite only whats existing in defaults', () => {
   const person = { info: { first: 'bob', last: 'smith' }, pet: { name: '' } };
   const address = { info: { last: 'jones', age: 5 }, address: '123 main st' };
   const pet = { pet: { name: 'sparky' } };
   const merged = aug.defaults(person, address, pet);
-  t.deepEqual(person, { info: { first: 'bob', last: 'smith' }, pet: { name: '' } }, 'does not modify original object');
-  t.deepEqual(address, { info: { last: 'jones', age: 5 }, address: '123 main st' }, 'does not modify original object');
-  t.deepEqual(merged, { info: { first: 'bob', last: 'jones' }, pet: { name: 'sparky' } }, 'only overrides merged object');
-  t.end();
+  expect(person).toEqual({ info: { first: 'bob', last: 'smith' }, pet: { name: '' } });
+  expect(address).toEqual({ info: { last: 'jones', age: 5 }, address: '123 main st' });
+  expect(merged).toEqual({ info: { first: 'bob', last: 'jones' }, pet: { name: 'sparky' } });
+});
+
+test('returns an empty object with no sources', () => {
+  expect(aug()).toEqual({});
+  expect(aug.defaults()).toEqual({});
+});
+
+test('replaces null values without trying to merge them', () => {
+  expect(aug({ value: null }, { value: { a: 1 } })).toEqual({ value: { a: 1 } });
+  expect(aug({ value: {} }, { value: null })).toEqual({ value: null });
+  expect(aug({ value: null }, { value: null })).toEqual({ value: null });
+});
+
+test('copies __proto__ as data without changing the result prototype', () => {
+  const source = JSON.parse('{"__proto__":{"polluted":true}}');
+  const result = aug({}, source, source);
+  expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  expect(Object.hasOwn(result, '__proto__')).toBe(true);
+  expect(result.__proto__).toEqual({ polluted: true });
+  expect(result.polluted).toBe(undefined);
+  expect({}.polluted).toBe(undefined);
+});
+
+test('defaults only accepts own defined keys from the first argument', () => {
+  expect(aug.defaults({}, { toString: 'unexpected', constructor: 'unexpected' })).toEqual({});
+  expect(aug.defaults({ value: undefined }, { value: 1 })).toEqual({});
+});
+
+test('ignores inherited source properties and preserves array references', () => {
+  const source = Object.assign(Object.create({ inherited: true }), { own: 1 });
+  const array = [1, 2];
+  expect(aug(source)).toEqual({ own: 1 });
+  expect(aug({ array }).array).toBe(array);
 });

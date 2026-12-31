@@ -1,4 +1,3 @@
-/* eslint-disable no-use-before-define */
 const aug = (...args) => {
   args.unshift(false);
   return merge.apply(null, args);
@@ -19,12 +18,20 @@ function merge(...args) {
   args.slice(1, args.length).forEach((prop) => {
     // for each property in the current object:
     Object.keys(prop).forEach(propName => {
-      // default-only mode skips the property if it's not present in the first object
-      if (useDefaults && args[1][propName] === undefined) {
+      // Defaults only accepts own, defined properties from the first object.
+      if (useDefaults && (!Object.prototype.hasOwnProperty.call(args[1], propName) || args[1][propName] === undefined)) {
         return;
       }
       // get the value we are going to assign to the dest object:
       const propValue = prop[propName];
+
+      // Treat __proto__ as an own data property, never as the legacy setter.
+      if (propName === '__proto__') {
+        Object.defineProperty(destObject, propName, {
+          value: propValue, enumerable: true, configurable: true, writable: true
+        });
+        return;
+      }
 
       // if that value is an array just assign it to the dest object:
       if (Array.isArray(propValue)) {
@@ -32,7 +39,7 @@ function merge(...args) {
         return;
       }
       // if the source and destination values are both objects then recursively merge them:
-      if (typeof propValue === 'object' && typeof destObject[propName] === 'object') {
+      if (propValue !== null && destObject[propName] !== null && typeof propValue === 'object' && typeof destObject[propName] === 'object') {
         // get the right merging function for the recursive merge:
         const merger = useDefaults ? aug.defaults : aug;
         destObject[propName] = merger(destObject[propName], propValue);
