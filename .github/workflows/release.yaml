@@ -10,14 +10,6 @@ on:
         description: Existing release tag (for example, 5.0.0)
         required: true
         type: string
-      operation:
-        description: Stage for npm approval, or create the GitHub release after approval
-        required: true
-        type: choice
-        default: stage
-        options:
-          - stage
-          - release
 
 permissions:
   contents: read
@@ -27,10 +19,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  stage:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -51,22 +43,36 @@ jobs:
           test "$(node -p 'require("./package.json").version')" = "$RELEASE_TAG"
       - name: Install npm with staged publishing support
         run: npm install --global npm@11.15.0
-      - if: inputs.operation != 'release'
-        run: npm ci --include=dev
-      - if: inputs.operation != 'release'
-        run: npm run lint
-      - if: inputs.operation != 'release'
-        run: npm run test:coverage
+      - run: npm ci --include=dev
+      - run: npm run lint
+      - run: npm run test:coverage
       - name: Stage package for npm approval
-        if: inputs.operation != 'release'
         run: |
           npm stage publish
-          echo "Staged aug@$RELEASE_TAG. Approve it in npm's Staged Packages tab with 2FA, then run this workflow with operation release and the same tag." >> "$GITHUB_STEP_SUMMARY"
-      - name: Verify npm publication
-        if: inputs.operation == 'release'
-        run: test "$(npm view "aug@$RELEASE_TAG" version)" = "$RELEASE_TAG"
+          echo "Staged aug@$RELEASE_TAG. Approve it in npm's Staged Packages tab with 2FA. GitHub release creation runs independently." >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
+      - name: Verify release tag and package version
+        run: |
+          [[ "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          test "$(jq -r .version package.json)" = "$RELEASE_TAG"
       - name: Create GitHub release
-        if: inputs.operation == 'release'
-        run: gh release create "$RELEASE_TAG" --verify-tag --generate-notes
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            echo "GitHub release $RELEASE_TAG already exists."
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --generate-notes
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
